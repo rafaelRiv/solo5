@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+# Setup nix dev env
+nix build /workspace#devContainer --out-link /nix/var/nix/profiles/solo5
 
 # Setup tap for tender
 

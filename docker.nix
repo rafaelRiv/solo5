@@ -4,14 +4,14 @@
       builtins.replaceStrings
         [ "@ohMyZsh@" ]
         [ "${pkgs.oh-my-zsh}" ]
-        (builtins.readFile ./docker/zshrc)
+        (builtins.readFile ./conf/zshrc)
     );
     gitConfig = pkgs.writeTextDir "etc/gitconfig" (
-      builtins.readFile ./docker/gitconfig
+      builtins.readFile ./conf/gitconfig
     );
   in
   pkgs.buildEnv {
-    name = "pi-os-dev-environment";
+    name = "solo5-dev-environment";
     paths = with pkgs; [
       iproute2
       iptables
