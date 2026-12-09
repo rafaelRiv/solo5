@@ -95,8 +95,13 @@ void mft_get_builtin_mft1(const struct mft1_note *note,
                     (offsetof(struct mft1_note, m) - sizeof(struct mft1_nhdr));
 }
 
-struct mft_entry *_mft_get_by_name(const struct mft *mft, const char *name,
-                                   mft_type_t type, unsigned *index)
+struct mft_entry *_mft_get_by_name(
+    const struct mft *mft, 
+
+    //For net devices : IFNAME
+    const char *name,
+    mft_type_t type, 
+    unsigned *index)
 {
     for (unsigned i = 0; i != mft->entries; i++) {
         if (mft->e[i].type == type &&

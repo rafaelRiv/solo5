@@ -114,6 +114,7 @@ _Static_assert(MFT_ENTRIES <= MFT_MAX_ENTRIES, "MFT_ENTRIES out of range");
 /*
  * Top-level manifest structure.
  */
+
 struct mft {
     uint32_t version;
     uint32_t entries;

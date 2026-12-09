@@ -445,18 +445,27 @@ static int handle_cmdarg(char *cmdarg, struct mft *mft)
 
 static int setup(struct hvt *hvt, struct mft *mft)
 {
+    printf("Setup hvt net module\n");
+    printf("Module in use : %d\n", module_in_use);
+    
     if (!module_in_use)
         return 0;
-
+   
     host_mft = mft;
+
     assert(hvt_core_register_hypercall(HVT_HYPERCALL_NET_WRITE,
                                        hypercall_net_write) == 0);
     assert(hvt_core_register_hypercall(HVT_HYPERCALL_NET_READ,
-                                       hypercall_net_read) == 0);
-
+                                       hypercall_net_read) == 0);  
+ 
     for (unsigned i = 0; i != mft->entries; i++) {
         if (mft->e[i].type != MFT_DEV_NET_BASIC || !mft->e[i].attached)
-            continue;
+          continue;
+      
+        printf("Entry : %d\n", i);
+        printf("Name : %s\n", mft->e[i].name);
+        printf("IFACES : %s\n", ifaces[i]);
+        
         int mtu = -1;
         int fd = tap_attach(ifaces[i], &mtu);
 
@@ -468,19 +477,21 @@ static int setup(struct hvt *hvt, struct mft *mft)
         cap_rights_init(&rights, CAP_EVENT, CAP_READ, CAP_WRITE);
         if (cap_rights_limit(fd, &rights) == -1)
             err(1, "%s: cap_rights_limit() failed", ifaces[i]);
-#endif
+#endif 
 
         mft->e[i].u.net_basic.mtu = mtu;
         mft->e[i].b.hostfd = fd;
 
         char no_mac[6] = {0};
+
         if (memcmp(mft->e[i].u.net_basic.mac, no_mac, sizeof no_mac) == 0)
             tap_attach_genmac(mft->e[i].u.net_basic.mac);
+
         assert(hvt_core_register_pollfd(mft->e[i].b.hostfd, i) == 0);
     }
 
     if (reserved_ring_gpa != 0) {
-        struct hvt_b *hvb = hvt->b;
+    /*    struct hvt_b *hvb = hvt->b;
         struct hvt_ring *ring =
             (struct hvt_ring *)(hvt->mem + reserved_ring_gpa);
         hvb->net_ring_gpa = reserved_ring_gpa;
@@ -535,8 +546,7 @@ static int setup(struct hvt *hvt, struct mft *mft)
             if (cap_rights_limit(hvb->kick_net_pipe[1], &rights) == -1)
                 err(1, "cap_rights_limit() failed");
         }
-#endif /* HVT_FREEBSD_ENABLE_CAPSICUM */
-
+#endif
 #endif
 
         struct io_thread_arg *ta = malloc(sizeof(*ta));
@@ -563,7 +573,7 @@ static int setup(struct hvt *hvt, struct mft *mft)
             hvb->kick_net_pipe[1] = -1;
 #endif
             goto skip_ring;
-        }
+        } */
 
         /*
          * Wait for the I/O thread to signal that it is fully initialized.
@@ -571,11 +581,12 @@ static int setup(struct hvt *hvt, struct mft *mft)
          * completes before hvt_drop_privileges() restricts syscalls via
          * pledge() on OpenBSD.
          */
-        while (!ta->ready)
+ /*       while (!ta->ready)
             ;
 
         assert(hvt_core_register_halt_hook(kill_net_pthread) == 0);
-    skip_ring:;
+    skip_ring:; */
+    
     }
 
     return 0;

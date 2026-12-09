@@ -249,5 +249,5 @@ static const char *usage(void)
            "512)";
 }
 
-DECLARE_MODULE(block, .setup = setup, .handle_cmdarg = handle_cmdarg,
-               .usage = usage)
+//DECLARE_MODULE(block, .setup = setup, .handle_cmdarg = handle_cmdarg,
+//              .usage = usage)

@@ -201,6 +201,8 @@ int tap_attach(const char *ifname, int *mtu)
         return -1;
     }
 
+    printf("We are in tap attach\n");
+
     /*
      * Verify that the interface exists and is up and running. If we don't do
      * this then we get "create on open" behaviour on most systems which is not
@@ -261,6 +263,7 @@ int tap_attach(const char *ifname, int *mtu)
         errno = err;
         return -1;
     }
+
     /*
      * If we got back a different device than the one requested, e.g. because
      * the caller mistakenly passed in '%d' (yes, that's really in the Linux
@@ -271,6 +274,8 @@ int tap_attach(const char *ifname, int *mtu)
         errno = EINVAL;
         return -1;
     }
+
+
 
 #elif defined(__FreeBSD__) || defined(__DragonFly__)
 
@@ -289,7 +294,7 @@ int tap_attach(const char *ifname, int *mtu)
         return -1;
 
 #elif defined(__OpenBSD__)
-
+    
     if (!up) {
         errno = ENETDOWN;
         return -1;
@@ -298,10 +303,14 @@ int tap_attach(const char *ifname, int *mtu)
     char devname[strlen(ifname) + 6];
 
     snprintf(devname, sizeof devname, "/dev/%s", ifname);
+
     fd = open(devname, O_RDWR | O_NONBLOCK);
     if (fd == -1)
         return -1;
 #endif
+
+
+    printf("irf name : %s\n", ifr.ifr_name);
 
     if (tap_configure(ifname, mtu) == -1) {
         err = errno;

@@ -42,21 +42,33 @@
 extern struct hvt_module __start_modules;
 extern struct hvt_module __stop_modules;
 
+struct mft1 {
+    uint32_t version;
+    uint32_t entries;
+    struct mft_entry e[MFT_ENTRIES];
+};
+
+struct mft_entry e1[];
+
 static void setup_modules(struct hvt *hvt, struct mft *mft)
 {
     for (struct hvt_module *m = &__start_modules; m < &__stop_modules; m++) {
         assert(m->ops.setup);
-        if (m->ops.setup(hvt, mft)) {
+       // printf("%s\n", m->name);
+
+        if(m->ops.setup(hvt,mft)) {
+        }
+        /*if (m->ops.setup(hvt, mft)) {
             warnx("Module `%s' setup failed", m->name);
             if (m->ops.usage) {
                 warnx("Please check you have correctly specified:\n    %s",
                       m->ops.usage());
             }
             exit(1);
-        }
+        } */
     }
 
-    bool fail = false;
+   /* bool fail = false;
     for (unsigned i = 0; i != mft->entries; i++) {
         if (mft->e[i].type >= MFT_RESERVED_FIRST)
             continue;
@@ -68,7 +80,7 @@ static void setup_modules(struct hvt *hvt, struct mft *mft)
     }
     if (fail)
         errx(1, "All declared devices must be attached. "
-                "See --help for syntax.");
+                "See --help for syntax."); */
 }
 
 static int handle_cmdarg(char *cmdarg, struct mft *mft)
@@ -139,38 +151,32 @@ static void version(const char *prog)
 
 int main(int argc, char **argv)
 {
-    printf("Hello World!!\n");
-
-   /* size_t mem_size = 0x20000000;
+    size_t mem_size = 0x20000000;
     int no_net_ring = 0;
-    hvt_gpa_t gpa_ep, gpa_kend;
     const char *prog;
     const char *elf_filename;
     int elf_fd = -1;
 
+    // First arguement is always a the command name 
     prog = basename(*argv);
     argc--;
     argv++;
 
-
     char **argv1 = argv;
     while (*argv1 && *argv1[0] == '-') {
-        if (strcmp("--", *argv1) == 0) {
-            argv1++;
-            break;
-        }
-
-        if (strcmp("--help", *argv1) == 0)
-            usage(prog);
-        else if (strcmp("--version", *argv1) == 0)
-            version(prog);
-
+      if (strcmp("--", *argv1) == 0) {
         argv1++;
-    }
-    if (*argv1 == NULL) {
-        warnx("Missing KERNEL operand");
+        break;
+      }
+
+      if (strcmp("--help", *argv1) == 0)
         usage(prog);
+      else if (strcmp("--version", *argv1) == 0)
+        version(prog);
+
+      argv1++;
     }
+
     elf_filename = *argv1;
 
     elf_fd = open(elf_filename, O_RDONLY);
@@ -189,10 +195,17 @@ int main(int argc, char **argv)
     if (abi1->abi_version != HVT_ABI_VERSION)
         errx(1, "%s: Executable requests unsupported ABI version %u",
              elf_filename, abi1->abi_version);
+
+
+    printf("ABI1 Information\n");
+    printf("ABI1 target : %d\n", abi1->abi_target);
+    printf("ABI1 version : %d\n", abi1->abi_version);
+    
     free(abi1);
 
     struct mft *mft;
     size_t mft_size;
+
     if (elf_load_note(elf_fd, elf_filename, MFT1_NOTE_TYPE, MFT1_NOTE_ALIGN,
                       sizeof(struct mft), MFT1_NOTE_MAX_SIZE, (void **)&mft,
                       &mft_size) == -1)
@@ -201,6 +214,11 @@ int main(int argc, char **argv)
         free(mft);
         errx(1, "%s: Solo5 manifest is invalid", elf_filename);
     }
+
+    printf("Name of entry #2 : %s\n", mft->e[1].name);
+
+  /*  while() {
+    } */
 
     while (*argv && *argv[0] == '-') {
         if (strcmp("--", *argv) == 0) {
@@ -233,6 +251,13 @@ int main(int argc, char **argv)
     argc--;
     argv++;
 
+    hvt_mem_size(&mem_size);
+    struct hvt *hvt = hvt_init(mem_size);
+
+    setup_modules(hvt, mft);
+
+
+    /*
     struct sigaction sa;
     memset(&sa, 0, sizeof(struct sigaction));
     sa.sa_handler = sig_handler;

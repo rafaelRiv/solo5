@@ -39,8 +39,9 @@
               --watch tenders \
               --exts c \
               -- \
-               'nix develop -c "make"'
-          #    'nix develop -c "make" && printf "\\033[2J\\033[H" && ./tenders/hvt/solo5-hvt test'
+              'nix develop -c "make" && printf "\\033[2J\\033[H" && ./tenders/hvt/solo5-hvt  --net:service=tap0 tenders/elf/main.exe'
+
+          #     'nix develop -c "make"'
         '';
     in {
       packages.${system} = {

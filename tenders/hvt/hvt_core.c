@@ -174,6 +174,8 @@ static void setup_waitset(void)
 
 int hvt_core_register_pollfd(int fd, uintptr_t waitset_data)
 {
+    printf("waitsetfd : %d\n", waitsetfd);
+
     if (waitsetfd == -1)
         setup_waitset();
 
@@ -302,4 +304,4 @@ static int setup(struct hvt *hvt, struct mft *mft)
     return 0;
 }
 
-DECLARE_MODULE(core, .setup = setup)
+//DECLARE_MODULE(core, .setup = setup)
