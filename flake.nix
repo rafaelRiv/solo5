@@ -39,7 +39,8 @@
               --watch tenders \
               --exts c \
               -- \
-              'nix develop -c "make" && printf "\\033[2J\\033[H" && ./tenders/hvt/solo5-hvt'
+               'nix develop -c "make"'
+          #    'nix develop -c "make" && printf "\\033[2J\\033[H" && ./tenders/hvt/solo5-hvt test'
         '';
     in {
       packages.${system} = {
@@ -57,5 +58,6 @@
           pkgs.git
         ];
       };
+      devContainer = import ./docker.nix { inherit pkgs; };
     };
 }
