@@ -1,2 +1,5 @@
-all:
-  gcc main.c -o playground.elf
+#include <stdio.h>
+
+int main() {
+  return 0;
+}
