@@ -22,5 +22,9 @@
       zshConfig
       gitConfig
       nettools
+      pkgs.gcc
+      pkgs.gnumake
+      pkgs.pkg-config
+      pkgs.libseccomp
     ];
   }
