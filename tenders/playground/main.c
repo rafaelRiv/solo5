@@ -120,7 +120,7 @@ int tap_attach(const char *ifname, int *mtu)
     ifr.ifr_flags = IFF_TAP | IFF_NO_PI;
     strncpy(ifr.ifr_name, ifname, IFNAMSIZ - 1);
 
- 
+
     if (ioctl(fd, TUNSETIFF, (void *)&ifr) == -1) {
         err = errno;
         close(fd);
@@ -144,4 +144,13 @@ int tap_attach(const char *ifname, int *mtu)
     return fd;
 }
 
-int main() { return 0; };
+int main() {
+  char ifname[10] = "tap0";
+  int mtu = -1;
+
+  int fd = tap_attach(ifname, &mtu);
+
+  printf("tap fd : %d\n", fd);
+    
+  return 0;
+};
