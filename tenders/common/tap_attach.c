@@ -201,8 +201,6 @@ int tap_attach(const char *ifname, int *mtu)
         return -1;
     }
 
-    printf("We are in tap attach\n");
-
     /*
      * Verify that the interface exists and is up and running. If we don't do
      * this then we get "create on open" behaviour on most systems which is not
