@@ -28,4 +28,5 @@ solo5-*.tar.gz
 /bindings/solo5_*.lds
 
 result
+playground
 *.elf
