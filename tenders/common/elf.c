@@ -26,6 +26,7 @@
  */
 
 #define _GNU_SOURCE
+#include <stdio.h>
 #include <assert.h>
 #include <err.h>
 #include <elf.h>
@@ -133,6 +134,7 @@ static bool ehdr_is_valid(const Elf64_Ehdr *hdr)
      * checked as compilers do not provide a way to override this without
      * building the entire toolchain from scratch.
      */
+
     if (!(hdr->e_ident[EI_MAG0] == ELFMAG0 &&
           hdr->e_ident[EI_MAG1] == ELFMAG1 &&
           hdr->e_ident[EI_MAG2] == ELFMAG2 &&
@@ -141,6 +143,7 @@ static bool ehdr_is_valid(const Elf64_Ehdr *hdr)
           hdr->e_ident[EI_DATA] == EI_DATA_TARGET &&
           hdr->e_version == EV_CURRENT))
         return false;
+
     /*
      * 2. Validate ELF64 header internal sizes match what we expect, and that
      * at least one program header entry is present.
@@ -151,13 +154,16 @@ static bool ehdr_is_valid(const Elf64_Ehdr *hdr)
         return false;
     if (hdr->e_phentsize != sizeof(Elf64_Phdr))
         return false;
+
     /*
      * 3. Validate that this is an executable for our target architecture.
      */
+
     if (hdr->e_type != ET_EXEC)
         return false;
     if (hdr->e_machine != EM_TARGET)
         return false;
+
 
     return true;
 }

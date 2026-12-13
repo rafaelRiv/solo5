@@ -26,5 +26,13 @@
       pkgs.gnumake
       pkgs.pkg-config
       pkgs.libseccomp
+      pkgs.gawk
+      pkgs.openssl
+      pkgs.unzip
+      pkgs.bubblewrap
+      pkgs.coreutils
+      pkgs.gnused
+      pkgs.libseccomp
+      pkgs.libseccomp.dev
     ];
   }
